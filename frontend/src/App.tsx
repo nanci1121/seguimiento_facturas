@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LayoutDashboard, FileText, Upload, Users, TrendingUp, Search, Bell, Settings, PieChart, Wallet, ShoppingCart } from 'lucide-react';
 import { MetricCard } from './components/Metrics/MetricCard';
 import { ProviderChart } from './components/Charts/ProviderChart';
+import { ThemeToggle } from './components/ThemeToggle';
 import { invoiceService } from './services/api';
 import './styles/main.css';
 
@@ -122,6 +123,7 @@ function App() {
                 className="bg-white/5 border border-white/10 rounded-2xl pl-12 pr-6 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/20 transition-all w-full md:w-64"
               />
             </div>
+            <ThemeToggle />
             <button className="hidden sm:flex p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all">
               <Bell size={20} />
             </button>
