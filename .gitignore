@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv
+venv/
+ENV/
+.env
+
+# Database
+*.db
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads
+backend/src/uploads/pending/*
+backend/src/uploads/processed/*
+!backend/src/uploads/pending/.gitkeep
+!backend/src/uploads/processed/.gitkeep

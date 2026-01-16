@@ -1,0 +1,108 @@
+www.acens.com
+Nº Factura: TSOLMAN/426610 DATOS FISCALES
+Fecha factura: 02/11/2025
+HUAYI COMPRESSOR BARCELONA SL
+Cod. cliente: 6297308 Carrer dAntoni Forrellad i Solà, 2
+SU PEDIDO: CO100292 Sant Quirze del Vallès, 08192
+Fecha vencimiento: 16/11/2025
+BARCELONA
+C.I.F. / N.I.F. B65805798
+Cantidad Contrato Descripción Pr. Unit. Pr. Total
+1,0000 37926846 Cuota: Cloud Datacenter - vDC 10
+huayicompressor.10.vdc (02/11/2025-01/12/2025) 352,5880 352,59
+400,0000 37926849 Cuota: Cloud Backup Retencion 30 dias (Granularidad
+Diaria)
+huayicompressor.1.cloudbackup.retencion30d_gd.1
+(02/10/2025-01/11/2025) 0,3370 134,80
+Importe Neto 487,39 €
+IVA 21% 102,35 €
+TOTAL FACTURA 589,74 €
+Forma de pago: Domiciliación bancaria
+C/ San Rafael 14, Alcobendas
+28108 Madrid
+añapsE
+,dirdaM
+05082
+.2
+etroN
+oicifidE
+C
+otirtsiD
+N/S
+nóicacinumoC
+al
+ed
+adnoR
+.U.A.S
+AÑAPSE
+ED
+SENOICACINUMOC
+Y
+ACITÁMROFNI
+ED
+SENOICULOS
+ACINÓFELET
+lanosrepinU
+dadeicoS
+,74135087A
+FIC
+,sedadeicoS
+ed
+orbiL
+led
+136
+omoT
+,04
+oiloF
+,12375-M
+ajoH
+,dirdaM
+ed
+laicnivorP
+litnacreM
+ortsigeR
+Forma de pago: Domiciliación bancaria
+C/ San Rafael 14, Alcobendas
+28108 Madrid
+añapsE
+,dirdaM
+05082
+.2
+etroN
+oicifidE
+C
+otirtsiD
+N/S
+nóicacinumoC
+al
+ed
+adnoR
+.U.A.S
+AÑAPSE
+ED
+SENOICACINUMOC
+Y
+ACITÁMROFNI
+ED
+SENOICULOS
+ACINÓFELET
+lanosrepinU
+dadeicoS
+,74135087A
+FIC
+,sedadeicoS
+ed
+orbiL
+led
+136
+omoT
+,04
+oiloF
+,12375-M
+ajoH
+,dirdaM
+ed
+laicnivorP
+litnacreM
+ortsigeR
+Página 1 de 1
