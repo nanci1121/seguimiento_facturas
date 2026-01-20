@@ -22,7 +22,19 @@ export const invoiceService = {
         });
     },
     getAll: () => api.get('/invoices'),
+    getById: (id: number) => api.get(`/invoices/${id}`),
+    delete: (id: number) => api.delete(`/invoices/${id}`),
+    reprocess: (id: number) => api.post(`/invoices/${id}/reprocess`),
     getMetrics: () => api.get('/metrics'),
+};
+
+export const noteService = {
+    getAll: (invoiceId: number) => api.get(`/invoices/${invoiceId}/notes`),
+    create: (invoiceId: number, content: string) =>
+        api.post(`/invoices/${invoiceId}/notes`, { content }),
+    update: (noteId: number, content: string) =>
+        api.put(`/notes/${noteId}`, { content }),
+    delete: (noteId: number) => api.delete(`/notes/${noteId}`),
 };
 
 export const authService = {

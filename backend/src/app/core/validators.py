@@ -14,6 +14,6 @@ def validate_file_size(file_size: int) -> bool:
 
 def get_safe_filename(filename: str) -> str:
     # Basic sanitization
-    from python_slugify import slugify
+    from slugify import slugify
     base, ext = os.path.splitext(filename)
     return f"{slugify(base)}{ext}"

@@ -89,6 +89,30 @@ async def upload_invoice(file: UploadFile = File(...), db: Session = Depends(get
 async def list_invoices(db: Session = Depends(get_db)):
     return db.query(models.Invoice).all()
 
+@router.get("/invoices/{invoice_id}", response_model=schemas.InvoiceResponse)
+async def get_invoice(invoice_id: int, db: Session = Depends(get_db)):
+    invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    return invoice
+
+@router.delete("/invoices/{invoice_id}")
+async def delete_invoice(invoice_id: int, db: Session = Depends(get_db)):
+    invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    
+    # Delete associated file if exists
+    if invoice.file_path and os.path.exists(invoice.file_path):
+        try:
+            os.remove(invoice.file_path)
+        except Exception as e:
+            print(f"Warning: Could not delete file {invoice.file_path}: {e}")
+    
+    db.delete(invoice)
+    db.commit()
+    return {"message": "Invoice deleted successfully", "id": invoice_id}
+
 @router.get("/metrics", response_model=schemas.DashboardMetrics)
 async def get_metrics(db: Session = Depends(get_db)):
     invoices = db.query(models.Invoice).all()
@@ -145,3 +169,115 @@ async def get_metrics(db: Session = Depends(get_db)):
         "monthly_evolution": monthly_evolution,
         "providers_breakdown": providers_breakdown
     }
+
+# ============================================
+# INVOICE NOTES ENDPOINTS
+# ============================================
+
+@router.get("/invoices/{invoice_id}/notes", response_model=List[schemas.InvoiceNoteResponse])
+async def get_invoice_notes(invoice_id: int, db: Session = Depends(get_db)):
+    """Get all notes for a specific invoice"""
+    invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    return invoice.notes
+
+@router.post("/invoices/{invoice_id}/notes", response_model=schemas.InvoiceNoteResponse)
+async def create_invoice_note(
+    invoice_id: int, 
+    note_data: schemas.InvoiceNoteCreate, 
+    db: Session = Depends(get_db)
+):
+    """Create a new note for an invoice"""
+    invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    
+    db_note = models.InvoiceNote(
+        invoice_id=invoice_id,
+        content=note_data.content,
+        created_by="admin"  # TODO: Get from authenticated user
+    )
+    db.add(db_note)
+    db.commit()
+    db.refresh(db_note)
+    return db_note
+
+@router.put("/notes/{note_id}", response_model=schemas.InvoiceNoteResponse)
+async def update_invoice_note(
+    note_id: int,
+    note_data: schemas.InvoiceNoteUpdate,
+    db: Session = Depends(get_db)
+):
+    """Update an existing note"""
+    note = db.query(models.InvoiceNote).filter(models.InvoiceNote.id == note_id).first()
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found")
+    
+    note.content = note_data.content
+    note.date_updated = datetime.utcnow()
+    db.commit()
+    db.refresh(note)
+    return note
+
+@router.delete("/notes/{note_id}")
+async def delete_invoice_note(note_id: int, db: Session = Depends(get_db)):
+    """Delete a note"""
+    note = db.query(models.InvoiceNote).filter(models.InvoiceNote.id == note_id).first()
+    if not note:
+        raise HTTPException(status_code=404, detail="Note not found")
+    
+    db.delete(note)
+    db.commit()
+    return {"message": "Note deleted successfully", "id": note_id}
+
+# ============================================
+# INVOICE REPROCESSING ENDPOINT
+# ============================================
+
+@router.post("/invoices/{invoice_id}/reprocess", response_model=schemas.InvoiceResponse)
+async def reprocess_invoice(invoice_id: int, db: Session = Depends(get_db)):
+    """
+    Reprocess an invoice by re-extracting data from the original file.
+    This is useful when OCR failed or extracted incorrect data.
+    IMPORTANT: This does NOT modify the original invoice file, only updates extracted data.
+    """
+    invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    
+    if not invoice.file_path or not os.path.exists(invoice.file_path):
+        raise HTTPException(
+            status_code=400, 
+            detail="Original invoice file not found. Cannot reprocess."
+        )
+    
+    # Re-extract data from original file
+    try:
+        extractor = PDFExtractor(invoice.file_path)
+        extracted_data = extractor.extract()
+    except Exception as e:
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Error reprocessing invoice: {str(e)}"
+        )
+    
+    # Update invoice with newly extracted data
+    for key, value in extracted_data.items():
+        if value is not None and hasattr(invoice, key):
+            setattr(invoice, key, value)
+    
+    # Increment reprocess counter
+    invoice.reprocessed_count += 1
+    invoice.date_updated = datetime.utcnow()
+    invoice.status = "PROCESSED" if extracted_data.get("total_amount") else "PENDING"
+    
+    try:
+        db.commit()
+        db.refresh(invoice)
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+    
+    return invoice
+

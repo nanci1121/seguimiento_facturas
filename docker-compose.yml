@@ -1,22 +1,32 @@
 services:
   backend:
-    build: 
+    build:
       context: ./backend
       dockerfile: Dockerfile
+    container_name: facturacion_backend
     volumes:
       - ./backend:/app
+      - ./facturas.db:/app/facturas.db
       - ./backend/src/uploads:/app/src/uploads
     ports:
       - "8000:8000"
-    env_file:
-      - .env
     environment:
+      - APP_NAME=FacturacionDashboard
+      - APP_ENV=local
+      - DEBUG=True
+      - SECRET_KEY=your-secret-key-change-in-production
       - DATABASE_URL=sqlite:///./facturas.db
+      - JWT_SECRET=your-jwt-secret
+      - JWT_EXPIRE_MINUTES=60
+      - ENCRYPTION_KEY="your-32-char-encryption-key-123456"
+      - MAX_UPLOAD_SIZE=10485760
+      - ALLOWED_EXTENSIONS=pdf,xml,jpg,png
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    container_name: facturacion_frontend
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -24,3 +34,5 @@ services:
       - "5173:5173"
     environment:
       - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend

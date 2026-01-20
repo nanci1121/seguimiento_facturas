@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     # SECURITY
     JWT_SECRET: str = "jwt-secret"
     JWT_EXPIRE_MINUTES: int = 60
-    ENCRYPTION_KEY: str = "encryption-key-32-chars-long-123"
+    ENCRYPTION_KEY: str = "encryption-key-32chars"
     
     # UPLOADS
     MAX_UPLOAD_SIZE: int = 10485760
@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "uploads")
 
     class Config:
-        env_file = ".env"
+        env_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), ".env")
 
 @lru_cache()
 def get_settings():

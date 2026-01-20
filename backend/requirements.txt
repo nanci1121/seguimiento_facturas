@@ -11,6 +11,8 @@ python-dotenv
 pdfplumber
 lxml
 pytest
+pytest-cov
+faker
 requests
 cryptography
 python-slugify

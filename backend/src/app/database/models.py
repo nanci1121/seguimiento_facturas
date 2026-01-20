@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, Text
 from sqlalchemy.orm import relationship
 from . import Base
 import enum
@@ -47,6 +47,29 @@ class Invoice(Base):
     status = Column(String, default="pending")
     file_path = Column(String)
     file_type = Column(String) # pdf, xml, png, jpg
+    reprocessed_count = Column(Integer, default=0) # Track how many times it's been reprocessed
     
     # Audit
     raw_content = Column(String, nullable=True) # JSON or extracted text
+    
+    # Relationships
+    notes = relationship("InvoiceNote", back_populates="invoice", cascade="all, delete-orphan")
+
+
+class InvoiceNote(Base):
+    __tablename__ = "invoice_notes"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    invoice_id = Column(Integer, ForeignKey("invoices.id", ondelete="CASCADE"), nullable=False)
+    
+    # Note content
+    content = Column(Text, nullable=False)
+    
+    # Metadata
+    created_by = Column(String, default="admin")  # User who created the note
+    date_created = Column(DateTime, default=datetime.utcnow)
+    date_updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationship
+    invoice = relationship("Invoice", back_populates="notes")
+

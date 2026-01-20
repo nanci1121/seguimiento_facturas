@@ -14,6 +14,27 @@ class UserLogin(BaseModel):
     username: str
     password: str
 
+# Invoice Note Schemas
+class InvoiceNoteBase(BaseModel):
+    content: str = Field(..., min_length=1, max_length=5000)
+
+class InvoiceNoteCreate(InvoiceNoteBase):
+    pass
+
+class InvoiceNoteUpdate(BaseModel):
+    content: str = Field(..., min_length=1, max_length=5000)
+
+class InvoiceNoteResponse(InvoiceNoteBase):
+    id: int
+    invoice_id: int
+    created_by: str
+    date_created: datetime
+    date_updated: datetime
+    
+    class Config:
+        from_attributes = True
+
+# Invoice Schemas
 class InvoiceBase(BaseModel):
     invoice_number: Optional[str] = None
     issuer_name: Optional[str] = None
@@ -34,6 +55,8 @@ class InvoiceResponse(InvoiceBase):
     id: int
     uuid: Optional[str] = None
     date_created: datetime
+    reprocessed_count: int = 0
+    notes: List[InvoiceNoteResponse] = []
     
     class Config:
         from_attributes = True
@@ -45,3 +68,4 @@ class DashboardMetrics(BaseModel):
     top_clients: List[dict]
     monthly_evolution: List[dict]
     providers_breakdown: dict = {}
+
